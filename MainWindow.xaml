@@ -23,7 +23,7 @@
                                 CornerRadius="4"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" 
-                                            VerticalAlignment="Center"/>
+                                              VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
@@ -112,73 +112,73 @@
                 <!-- Przełącznik trybu -->
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15">
                     <RadioButton Content="Wizualizacja pliku XML" IsChecked="{Binding IsHtmlMode}"
-                                Margin="0,0,20,0" FontSize="13"/>
+                                 Margin="0,0,20,0" FontSize="13"/>
                     <RadioButton Content="HTML" IsChecked="{Binding IsTextMode}" 
-                                Margin="0,0,20,0" FontSize="13"/>
+                                 Margin="0,0,20,0" FontSize="13"/>
                     <RadioButton Content="Plik XML" IsChecked="{Binding IsXmlMode}"
-                                Margin="0,0,20,0" FontSize="13"/>
+                                 Margin="0,0,20,0" FontSize="13"/>
                     <RadioButton Content="Szablon XSL" IsChecked="{Binding IsXslMode}"
-                                FontSize="13"/>
+                                 FontSize="13"/>
                 </StackPanel>
 
                 <!-- Zawartość wizualizacji -->
                 <Grid Grid.Row="1">
                     <!-- WebView2 dla trybu HTML - teraz jako pierwszy -->
                     <wv2:WebView2 x:Name="webView" 
-                          DefaultBackgroundColor="White"
-                          NavigationCompleted="WebView_NavigationCompleted"
-                          Visibility="{Binding IsHtmlMode, Converter={StaticResource BooleanToVisibilityConverter}}"/> 
+                                  DefaultBackgroundColor="White"
+                                  NavigationCompleted="WebView_NavigationCompleted"
+                                  Visibility="{Binding IsHtmlMode, Converter={StaticResource BooleanToVisibilityConverter}}"/> 
 
                     <!-- TextBox dla trybu tekstowego -->
                     <TextBox Text="{Binding TransformedOutput, Mode=OneWay}" 
-                            IsReadOnly="True" 
-                            TextWrapping="Wrap"
-                            VerticalScrollBarVisibility="Auto"
-                            HorizontalScrollBarVisibility="Disabled"
-                            FontFamily="Consolas"
-                            FontSize="12"
-                            BorderThickness="0"
-                            Background="White"
-                            Foreground="Black"
-                            Visibility="{Binding IsTextMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                             IsReadOnly="True" 
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Disabled"
+                             FontFamily="Consolas"
+                             FontSize="12"
+                             BorderThickness="0"
+                             Background="White"
+                             Foreground="Black"
+                             Visibility="{Binding IsTextMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
                     <!-- TextBox dla surowego XML -->
                     <TextBox Text="{Binding RawXmlContent, Mode=OneWay}" 
-                            IsReadOnly="True" 
-                            TextWrapping="Wrap"
-                            VerticalScrollBarVisibility="Auto"
-                            HorizontalScrollBarVisibility="Disabled"
-                            FontFamily="Consolas"
-                            FontSize="11"
-                            BorderThickness="0"
-                            Background="#F9F9F9"
-                            Foreground="#2B579A"
-                            Visibility="{Binding IsXmlMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                             IsReadOnly="True" 
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Disabled"
+                             FontFamily="Consolas"
+                             FontSize="11"
+                             BorderThickness="0"
+                             Background="#F9F9F9"
+                             Foreground="#2B579A"
+                             Visibility="{Binding IsXmlMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
                     <!-- TextBox dla surowego XSL -->
                     <TextBox Text="{Binding RawXslContent, Mode=OneWay}" 
-                            IsReadOnly="True" 
-                            TextWrapping="Wrap"
-                            VerticalScrollBarVisibility="Auto"
-                            HorizontalScrollBarVisibility="Disabled"
-                            FontFamily="Consolas"
-                            FontSize="11"
-                            BorderThickness="0"
-                            Background="#F9F9F9"
-                            Foreground="DarkMagenta"
-                            Visibility="{Binding IsXslMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                             IsReadOnly="True" 
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Disabled"
+                             FontFamily="Consolas"
+                             FontSize="11"
+                             BorderThickness="0"
+                             Background="#F9F9F9"
+                             Foreground="DarkMagenta"
+                             Visibility="{Binding IsXslMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 </Grid>
 
                 <!-- Pasek statusu -->
                 <Border Grid.Row="2" 
-                       Background="#F3F3F3" 
-                       CornerRadius="4" 
-                       Padding="10"
-                       Margin="0,15,0,0">
+                        Background="#F3F3F3" 
+                        CornerRadius="4" 
+                        Padding="10"
+                        Margin="0,15,0,0">
                     <TextBlock Text="{Binding StatusMessage}" 
-                              FontSize="12"
-                              FontWeight="SemiBold"
-                              Foreground="#333333"/>
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="#333333"/>
                 </Border>
             </Grid>
         </Border>
@@ -189,94 +189,117 @@
                 <StackPanel>
                     <!-- Sekcja XSL -->
                     <TextBlock Text="Szablon XSL" FontSize="16" FontWeight="Bold" 
-                        Foreground="#333333" Margin="0,0,0,10"/>
+                               Foreground="#333333" Margin="0,0,0,10"/>
 
                     <ComboBox ItemsSource="{Binding XslFiles}"
-                          SelectedItem="{Binding SelectedXslPath}"
-                          Height="40"
-                          FontSize="13"
-                          Margin="0,0,0,25"
-                          Background="#0078D4"
-                          Foreground="White"
-                          BorderBrush="#005A9E"
-                          HorizontalContentAlignment="Left"
-                          ToolTip="Wybierz szablon XSL do transformacji Twojego pliku XML. Szablony XSL są wczytywane automatycznie z folderu 'Xsls' w katalogu aplikacji.">
-            <!-- Szablon zamkniętego ComboBox-->
-            <ComboBox.Template>
-            <ControlTemplate TargetType="ComboBox">
-                <Grid>
-                    <Border x:Name="ToggleBorder"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="3"
-                            Padding="{TemplateBinding Padding}"
-                            ToolTip="{TemplateBinding ToolTip}">
-                        <ToggleButton IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
-                                      Focusable="True"
-                                      Padding="0"
-                                      HorizontalAlignment="Stretch"
-                                      VerticalAlignment="Stretch"
-                                      HorizontalContentAlignment="Stretch">
-                            <ToggleButton.Template>
-                                <ControlTemplate TargetType="ToggleButton">
-                                    <Grid Background="Transparent">
-                                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                          Cursor="Hand"/>
-                                    </Grid>
-                                </ControlTemplate>
-                            </ToggleButton.Template>
-                            <DockPanel LastChildFill="True">
-                                <Path DockPanel.Dock="Right"
-                                      Data="M 0 0 L 4 4 L 8 0 Z"
-                                      Fill="White"
-                                      Width="10"
-                                      Margin="0,0,0,0"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center"/>
-                                <ContentPresenter VerticalAlignment="Bottom"
-                                                  Content="{TemplateBinding SelectionBoxItem}"
-                                                  ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                                  RecognizesAccessKey="True"
-                                                  Height="25"
-                                                  TextElement.FontWeight="Bold"
-                                                  SnapsToDevicePixels="True"
-                                                  TextElement.Foreground="White"
-                                                  Cursor="Hand"/>
-                            </DockPanel>
-                        </ToggleButton>
-                    </Border>
+                              SelectedItem="{Binding SelectedXslPath}"
+                              Height="40"
+                              FontSize="13"
+                              Margin="0,0,0,25"
+                              Background="#0078D4"
+                              Foreground="White"
+                              BorderBrush="#005A9E"
+                              HorizontalContentAlignment="Left"
+                              ToolTip="Wybierz szablon XSL do zwizualizowania pliku XML z listy rozwijanej. Szablony XSL są wczytywane automatycznie z folderu 'Xsls' w katalogu aplikacji.">
 
-                    <Popup Name="PART_Popup"
-                           Placement="Bottom"
-                           IsOpen="{TemplateBinding IsDropDownOpen}"
-                           AllowsTransparency="True"
-                           Focusable="False"
-                           PopupAnimation="Slide">
-                        <Border Background="White"
-                                BorderBrush="#D1D1D1"
-                                BorderThickness="1"
-                                CornerRadius="4"
-                                SnapsToDevicePixels="True"
-                                Margin="0,4,0,0">
-                            <ScrollViewer Background="White" MaxHeight="600">
-                                <ItemsPresenter/>
-                            </ScrollViewer>
-                        </Border>
-                    </Popup>
-                </Grid>
+                        <!-- Szablon zamkniętego ComboBox-->
+                        <ComboBox.Template>
+                            <ControlTemplate TargetType="ComboBox">
+                                <Grid>
+                                    <Border x:Name="ToggleBorder"
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="3"
+                                            Padding="{TemplateBinding Padding}"
+                                            ToolTip="{TemplateBinding ToolTip}">
+                                        <ToggleButton IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                                      Focusable="True"
+                                                      Padding="0"
+                                                      HorizontalAlignment="Stretch"
+                                                      VerticalAlignment="Stretch"
+                                                      HorizontalContentAlignment="Stretch">
+                                            <ToggleButton.Template>
+                                                <ControlTemplate TargetType="ToggleButton">
+                                                    <Grid Background="Transparent">
+                                                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                                          Cursor="Hand"/>
+                                                    </Grid>
+                                                </ControlTemplate>
+                                            </ToggleButton.Template>
 
-                <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True">
-                        <Setter TargetName="ToggleBorder" Property="Background" Value="#005A9E"/>
-                    </Trigger>
-                    <Trigger Property="IsDropDownOpen" Value="True">
-                        <Setter TargetName="ToggleBorder" Property="Background" Value="#004578"/>
-                    </Trigger>
-                </ControlTemplate.Triggers>
-            </ControlTemplate>
-        </ComboBox.Template>
+                                            <DockPanel LastChildFill="True">
+                                                <Path DockPanel.Dock="Right"
+                                                      Data="M 0 0 L 4 4 L 8 0 Z"
+                                                      Fill="White"
+                                                      Width="10"
+                                                      Margin="0,0,0,0"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"/>
+
+                                                <Grid VerticalAlignment="Bottom" Height="25">
+                                                    <ContentPresenter x:Name="SelectedContentPresenter"
+                                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                                      RecognizesAccessKey="True"
+                                                                      TextElement.FontWeight="Bold"
+                                                                      SnapsToDevicePixels="True"
+                                                                      TextElement.Foreground="White"
+                                                                      Cursor="Hand"/>
+
+                                                    <Border x:Name="PlaceholderText"
+                                                            Background="Transparent"
+                                                            CornerRadius="4"
+                                                            Padding="0,1,0,1"
+                                                            Visibility="Collapsed"
+                                                            IsHitTestVisible="False">
+                                                        <TextBlock Text="📁 Wybierz szablon"
+                                                           Foreground="White"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="14"
+                                                           VerticalAlignment="Center"
+                                                           HorizontalAlignment="Center"
+                                                           TextAlignment="Center"/>
+                                                    </Border>
+                                                </Grid>
+                                            </DockPanel>
+                                        </ToggleButton>
+                                    </Border>
+
+                                    <Popup Name="PART_Popup"
+                                           Placement="Left"
+                                           IsOpen="{TemplateBinding IsDropDownOpen}"
+                                           AllowsTransparency="True"
+                                           Focusable="True"
+                                           PopupAnimation="Slide">
+                                        <Border Background="White"
+                                                BorderBrush="#D1D1D1"
+                                                BorderThickness="1"
+                                                CornerRadius="4"
+                                                SnapsToDevicePixels="True"
+                                                Margin="0,4,0,0">
+                                            <ScrollViewer Background="White" MaxHeight="600">
+                                                <ItemsPresenter/>
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Popup>
+                                </Grid>
+
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="ToggleBorder" Property="Background" Value="#005A9E"/>
+                                    </Trigger>
+                                    <Trigger Property="IsDropDownOpen" Value="True">
+                                        <Setter TargetName="ToggleBorder" Property="Background" Value="#004578"/>
+                                    </Trigger>
+                                    <Trigger Property="SelectedItem" Value="{x:Null}">
+                                        <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible"/>
+                                        <Setter TargetName="SelectedContentPresenter" Property="Visibility" Value="Collapsed"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ComboBox.Template>
 
                         <!-- Elementy listy-->
                         <ComboBox.ItemContainerStyle>
@@ -315,7 +338,7 @@
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock Text="{Binding Converter={StaticResource FileNameConverter}}"
-                           TextTrimming="CharacterEllipsis"/>
+                                           TextTrimming="CharacterEllipsis"/>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
@@ -323,94 +346,93 @@
                     <!-- Separator -->
                     <Separator Margin="0,0,0,25" Background="#D1D1D1"/>
 
-
                     <!-- Sekcja XML (pojedynczy) -->
                     <TextBlock Text="Plik XML" FontSize="16" FontWeight="Bold" 
-                              Foreground="#333333" Margin="0,0,0,10"/>
+                               Foreground="#333333" Margin="0,0,0,10"/>
                     
-                    <Button Content="📁 Wybierz XML" 
-                           Command="{Binding SelectXmlCommand}" 
-                           Style="{StaticResource ModernButtonStyle}"
-                           HorizontalAlignment="Stretch"
-                           Margin="0,0,0,10"
-                           ToolTip="Otwiera okno dialogowe do wyboru pojedynczego pliku XML do transformacji. Można też przeciągnąć plik XML bezpośrednio na okno aplikacji."/>
+                    <Button Content="📁 Wybierz XML do wizualizacji" 
+                            Command="{Binding SelectXmlCommand}" 
+                            Style="{StaticResource ModernButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,10"
+                            ToolTip="Otwiera okno do wyboru pliku XML do zwizualizowania. Można też przeciągnąć plik XML bezpośrednio na okno aplikacji."/>
                     
                     <Border Background="#F3F3F3" 
-                           BorderBrush="#E1E1E1" 
-                           BorderThickness="1" 
-                           CornerRadius="4" 
-                           Padding="10"
-                           Margin="0,0,0,10">
+                            BorderBrush="#E1E1E1" 
+                            BorderThickness="1" 
+                            CornerRadius="4" 
+                            Padding="10"
+                            Margin="0,0,0,10">
                         <TextBlock Text="{Binding SelectedXmlPath}" 
-                                  TextWrapping="Wrap" 
-                                  FontSize="11"
-                                  Foreground="#666666"/>
+                                   TextWrapping="Wrap" 
+                                   FontSize="11"
+                                   Foreground="#666666"/>
                     </Border>
 
                     <Button Content="⚡ Transformuj" 
-                           Command="{Binding TransformCommand}" 
-                           Style="{StaticResource TransformButtonStyle}"
-                           HorizontalAlignment="Stretch"
-                           Height="45"
-                           FontSize="15"
-                           Margin="0,0,0,15"
-                           ToolTipService.ShowOnDisabled="True"
-                           ToolTip="Uruchamia transformację wybranego pliku XML przy użyciu aktywnego szablonu XSL i wyświetla wynik. Wymaga wybrania zarówno pliku XML, jak i szablonu XSL."/>
+                            Command="{Binding TransformCommand}" 
+                            Style="{StaticResource TransformButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Height="45"
+                            FontSize="15"
+                            Margin="0,0,0,15"
+                            ToolTipService.ShowOnDisabled="True"
+                            ToolTip="Uruchamia transformację wybranego pliku XML przy użyciu aktywnego szablonu XSL i wyświetla wynik. Wymaga wybrania zarówno pliku XML, jak i szablonu XSL."/>
 
                     <!-- Sekcja Wydruk -->
                     <TextBlock Text="Wydruk" FontSize="15" FontWeight="Bold" 
-                              Foreground="#333333" Margin="0,0,0,10"/>
+                               Foreground="#333333" Margin="0,0,0,10"/>
 
                     <Button Content="📄 Podgląd wydruku" 
-                           Command="{Binding PrintPreviewCommand}" 
-                           Style="{StaticResource ActionButtonStyle}"
-                           HorizontalAlignment="Stretch"
-                           Margin="0,0,0,10"
-                           ToolTipService.ShowOnDisabled="True"
-                           ToolTip="Otwiera systemowe okno podglądu wydruku dla aktualnej wizualizacji. Dostępne po wykonaniu transformacji."/>
+                            Command="{Binding PrintPreviewCommand}" 
+                            Style="{StaticResource ActionButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,10"
+                            ToolTipService.ShowOnDisabled="True"
+                            ToolTip="Otwiera systemowe okno podglądu wydruku dla aktualnej wizualizacji. Dostępne po wykonaniu transformacji."/>
 
                     <Button Content="💾 Zapisz jako PDF" 
-                           Command="{Binding PrintCommand}" 
-                           Style="{StaticResource ActionButtonStyle}"
-                           HorizontalAlignment="Stretch"
-                           Margin="0,0,0,10"
-                           ToolTipService.ShowOnDisabled="True"
-                           ToolTip="Zapisuje aktualną wizualizację do pliku PDF w wybranej lokalizacji. Dostępne po wykonaniu transformacji."/>
+                            Command="{Binding PrintCommand}" 
+                            Style="{StaticResource ActionButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,10"
+                            ToolTipService.ShowOnDisabled="True"
+                            ToolTip="Zapisuje aktualną wizualizację do pliku PDF w wybranej lokalizacji. Dostępne po wykonaniu transformacji."/>
 
                     <!-- Separator -->
                     <Separator Margin="0,15,0,25" Background="#D1D1D1"/>
 
                     <!-- Sekcja masowej transformacji XML -->
                     <TextBlock Text="Masowa transformacja" FontSize="16" FontWeight="Bold" 
-                              Foreground="#333333" Margin="0,0,0,10"/>
+                               Foreground="#333333" Margin="0,0,0,10"/>
 
                     <Button Content="📁 Wybierz wiele XML" 
-                           Command="{Binding SelectMultipleXmlCommand}" 
-                           Style="{StaticResource ModernButtonStyle}"
-                           HorizontalAlignment="Stretch"
-                           Margin="0,0,0,10"
-                           ToolTip="Otwiera okno dialogowe do wyboru wielu plików XML jednocześnie. Wybrane pliki trafią na listę poniżej."/>
+                            Command="{Binding SelectMultipleXmlCommand}" 
+                            Style="{StaticResource ModernButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,10"
+                            ToolTip="Otwiera okno dialogowe do wyboru wielu plików XML jednocześnie. Wybrane pliki trafią na listę poniżej."/>
 
                     <Button Content="🗑 Wyczyść listę" 
-                           Command="{Binding ClearXmlFilesCommand}" 
-                           Style="{StaticResource LowImportanceButtonStyle}"
-                           HorizontalAlignment="Stretch"
-                           Margin="0,0,0,5"
-                           Padding="10,6"
-                           ToolTipService.ShowOnDisabled="True"
-                           ToolTip="Usuwa wszystkie pliki z listy masowej transformacji."/>
+                            Command="{Binding ClearXmlFilesCommand}" 
+                            Style="{StaticResource LowImportanceButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,5"
+                            Padding="10,6"
+                            ToolTipService.ShowOnDisabled="True"
+                            ToolTip="Usuwa wszystkie pliki z listy masowej transformacji."/>
 
                     <Border Background="#F3F3F3" 
-                           BorderBrush="#E1E1E1" 
-                           BorderThickness="1" 
-                           CornerRadius="4" 
-                           Padding="5"
-                           Margin="0,0,0,10"
-                           MaxHeight="150">
+                            BorderBrush="#E1E1E1" 
+                            BorderThickness="1" 
+                            CornerRadius="4" 
+                            Padding="5"
+                            Margin="0,0,0,10"
+                            MaxHeight="150">
                         <ListBox ItemsSource="{Binding SelectedXmlPaths}" 
-                                BorderThickness="0" 
-                                Background="Transparent"
-                                ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                 BorderThickness="0" 
+                                 Background="Transparent"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <Grid>
@@ -419,19 +441,19 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0"
-                                                  Text="{Binding Converter={StaticResource FileNameConverter}}" 
-                                                  FontSize="11" 
-                                                  Foreground="#666666"
-                                                  VerticalAlignment="Center"
-                                                  ToolTip="{Binding}"/>
+                                                   Text="{Binding Converter={StaticResource FileNameConverter}}" 
+                                                   FontSize="11" 
+                                                   Foreground="#666666"
+                                                   VerticalAlignment="Center"
+                                                   ToolTip="{Binding}"/>
                                         <Button Grid.Column="1" Content="✕" 
-                                               Command="{Binding DataContext.RemoveXmlFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                               CommandParameter="{Binding}"
-                                               FontSize="10" Cursor="Hand"
-                                               Background="Transparent" BorderThickness="0"
-                                               Foreground="Red" Padding="4,0"
-                                               VerticalAlignment="Center"
-                                               ToolTip="Usuń ten plik z listy masowej transformacji"/>
+                                                Command="{Binding DataContext.RemoveXmlFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                FontSize="10" Cursor="Hand"
+                                                Background="Transparent" BorderThickness="0"
+                                                Foreground="Red" Padding="4,0"
+                                                VerticalAlignment="Center"
+                                                ToolTip="Usuń ten plik z listy masowej transformacji"/>
                                     </Grid>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -439,12 +461,12 @@
                     </Border>
 
                     <Button Content="💾 Zapisz jako PDF" 
-                           Command="{Binding BatchTransformCommand}"
-                           Style="{StaticResource ActionButtonStyle}"
-                           HorizontalAlignment="Stretch"
-                           Margin="0,5,0,25"
-                           ToolTipService.ShowOnDisabled="True"
-                           ToolTip="Transformuje wszystkie pliki z listy i zapisuje je jako osobne pliki PDF w wybranym folderze. Wymaga co najmniej jednego pliku XML na liście oraz wybranego szablonu XSL."/>
+                            Command="{Binding BatchTransformCommand}"
+                            Style="{StaticResource ActionButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,5,0,25"
+                            ToolTipService.ShowOnDisabled="True"
+                            ToolTip="Transformuje wszystkie pliki z listy i zapisuje je jako osobne pliki PDF w wybranym folderze. Wymaga co najmniej jednego pliku XML na liście oraz wybranego szablonu XSL."/>
                 </StackPanel>
             </ScrollViewer>
         </Border>
