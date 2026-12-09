@@ -11,6 +11,7 @@ using Microsoft.Win32;
 using System.Text;
 using System.Collections.Generic;
 using WinForms = System.Windows.Forms; // FolderBrowserDialog
+using System.Text.RegularExpressions;
 
 namespace XmlWizualizator
 {
@@ -60,6 +61,7 @@ namespace XmlWizualizator
             ClearXmlFilesCommand = new RelayCommand(_ => ClearXmlFiles(), _ => SelectedXmlPaths.Count > 0);
             PrintCommand = new RelayCommand(_ => RequestPrint(), _ => CanPrint());
             PrintPreviewCommand = new RelayCommand(_ => RequestPrintPreview(), _ => CanPrint());
+            ExtractBase64AttachmentCommand = new RelayCommand(_ => ExtractBase64Attachment(), _ => CanExtractBase64Attachment());
 
             LoadXslFiles();
         }
@@ -74,6 +76,7 @@ namespace XmlWizualizator
         public RelayCommand ShowPathCommand { get; }
         public RelayCommand PrintCommand { get; }
         public RelayCommand PrintPreviewCommand { get; }
+        public RelayCommand ExtractBase64AttachmentCommand { get; }
 
         #endregion
 
@@ -653,5 +656,318 @@ namespace XmlWizualizator
     <strong>Uwaga</strong><br/>
     Wizualizacja nie reprezentuje przesłanego dokumentu. Jest jedynie wizualną reprezentacją treści zawartej w dokumencie, która nie zawiera żadnych podpisów, ani informacji o podpisach.
 </div>";
+
+        private bool CanExtractBase64Attachment()
+        {
+            return !string.IsNullOrWhiteSpace(SelectedXmlPath) && File.Exists(SelectedXmlPath);
+        }
+
+        private void ExtractBase64Attachment()
+        {
+            if (!CanExtractBase64Attachment() || string.IsNullOrWhiteSpace(SelectedXmlPath))
+            {
+                StatusMessage = "Najpierw wybierz poprawny plik XML.";
+                return;
+            }
+
+            try
+            {
+                string xmlContent = File.ReadAllText(SelectedXmlPath);
+                var candidates = FindBase64Candidates(xmlContent);
+
+                if (candidates.Count == 0)
+                {
+                    StatusMessage = "Nie znaleziono fragmentów base64 do zdekodowania.";
+                    System.Windows.MessageBox.Show("Nie znaleziono fragmentów base64 do zdekodowania.", "Informacja", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                string outputDir = Path.GetDirectoryName(SelectedXmlPath)!;
+                string xmlBaseName = BuildSafeBaseNameFromXmlPath(SelectedXmlPath);
+
+                int saved = 0;
+                int failed = 0;
+                var savedFiles = new List<string>();
+
+                for (int i = 0; i < candidates.Count; i++)
+                {
+                    var candidate = candidates[i];
+
+                    if (!TryDecodeBase64(candidate.Base64Data, out var bytes) || bytes.Length == 0)
+                    {
+                        failed++;
+                        continue;
+                    }
+
+                    var ext = DetectFileExtension(bytes);
+                    var proposedName = BuildOutputFileName(candidate.FileNameHint, xmlBaseName, saved + 1, ext);
+                    var outputPath = GetUniquePath(Path.Combine(outputDir, proposedName));
+
+                    File.WriteAllBytes(outputPath, bytes);
+                    saved++;
+                    savedFiles.Add(outputPath);
+                }
+
+                if (saved == 0)
+                {
+                    StatusMessage = "Znaleziono dane, ale nie udało się ich zdekodować.";
+                    System.Windows.MessageBox.Show("Znaleziono dane, ale nie udało się ich zdekodować.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                StatusMessage = $"Zapisano {saved} plik(ów) załączonych do XML. Nieudane zapisy: {failed}.";
+                System.Windows.MessageBox.Show(
+                    $"Zapisano {saved} plik(ów) załączonych do pliku XML w folderze {Path.GetDirectoryName(SelectedXmlPath)}.",
+                    "Ekstrakcja zakończona",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = $"Błąd ekstrakcji base64: {ex.Message}";
+                System.Windows.MessageBox.Show($"Błąd ekstrakcji base64:\n\n{ex.Message}", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private List<(string Base64Data, string? FileNameHint)> FindBase64Candidates(string xmlContent)
+        {
+            var result = new List<(string Base64Data, string? FileNameHint)>();
+
+            // 1) Próba przez XML (oznaczone i nieoznaczone, ale długie)
+            try
+            {
+                var doc = new XmlDocument();
+                doc.LoadXml(xmlContent);
+
+                var nodes = doc.GetElementsByTagName("*").Cast<XmlElement>();
+                foreach (var el in nodes)
+                {
+                    var localName = el.LocalName;
+
+                    if (IsInsideXmlDigitalSignature(el))
+                    {
+                        continue;
+                    }
+
+                    // typowe pola podpisów/certyfikatów - pomijamy
+                    if (localName.Equals("DigestValue", StringComparison.OrdinalIgnoreCase) ||
+                        localName.Equals("SignatureValue", StringComparison.OrdinalIgnoreCase) ||
+                        localName.Equals("X509Certificate", StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    string text = (el.InnerText ?? string.Empty).Trim();
+                    if (text.Length < 120)
+                        continue;
+
+                    bool hasBase64Hint = el.Attributes.Cast<XmlAttribute>().Any(a =>
+                        a.Value.Contains("base64", StringComparison.OrdinalIgnoreCase) ||
+                        a.Name.Contains("kodowanie", StringComparison.OrdinalIgnoreCase) ||
+                        a.Name.Contains("encoding", StringComparison.OrdinalIgnoreCase));
+
+                    if (!hasBase64Hint && !LooksLikeBase64(text))
+                        continue;
+
+                    string? fileNameHint = GetFileNameHintFromElementOrAncestors(el);
+                    result.Add((text, fileNameHint));
+                }
+            }
+            catch
+            {
+                // celowo: plik może być "zepsuty", wtedy fallback regex poniżej
+            }
+
+            // 2) Fallback regex (gdy XML uszkodzony lub brak oznaczeń)
+            if (result.Count == 0)
+            {
+                var regex = new Regex(@"(?<![A-Za-z0-9+/=])(?:[A-Za-z0-9+/]{4}){40,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?(?![A-Zazez0-9+/=])",
+                    RegexOptions.Compiled | RegexOptions.Singleline);
+
+                var xmlWithoutSignatures = RemoveXmlSignatureBlocks(xmlContent);
+
+                foreach (Match m in regex.Matches(xmlWithoutSignatures))
+                {
+                    if (m.Success && m.Value.Length >= 160)
+                    {
+                        result.Add((m.Value, null));
+                    }
+                }
+            }
+
+            // deduplikacja prostym kluczem
+            return result
+                .GroupBy(x => NormalizeBase64(x.Base64Data))
+                .Select(g => g.First())
+                .ToList();
+        }
+
+        private static string? GetFileNameHintFromElementOrAncestors(XmlElement element)
+        {
+            XmlNode? node = element;
+
+            while (node is XmlElement current)
+            {
+                var attr = current.Attributes.Cast<XmlAttribute>()
+                    .FirstOrDefault(a =>
+                        a.Name.Contains("nazwaPliku", StringComparison.OrdinalIgnoreCase) ||
+                        a.Name.Contains("filename", StringComparison.OrdinalIgnoreCase) ||
+                        a.Name.Contains("fileName", StringComparison.OrdinalIgnoreCase) ||
+                        a.Name.Equals("name", StringComparison.OrdinalIgnoreCase));
+
+                if (attr != null && !string.IsNullOrWhiteSpace(attr.Value))
+                {
+                    // Gdyby trafiła się pełna ścieżka, zostaw samą nazwę pliku.
+                    return Path.GetFileName(attr.Value.Trim());
+                }
+
+                node = current.ParentNode;
+            }
+
+            return null;
+        }
+
+        private static bool LooksLikeBase64(string value)
+        {
+            var normalized = NormalizeBase64(value);
+            if (normalized.Length < 120)
+                return false;
+
+            if (!Regex.IsMatch(normalized, @"^[A-Za-z0-9+/]+={0,2}$"))
+                return false;
+
+            // Base64 zazwyczaj ma długość podzielną przez 4 (lub da się dopad-ować)
+            return normalized.Length % 4 == 0 || normalized.Length % 4 == 2 || normalized.Length % 4 == 3;
+        }
+
+        private static bool TryDecodeBase64(string value, out byte[] bytes)
+        {
+            bytes = Array.Empty<byte>();
+            var normalized = NormalizeBase64(value);
+            if (string.IsNullOrEmpty(normalized))
+                return false;
+
+            int mod = normalized.Length % 4;
+            if (mod != 0)
+            {
+                normalized = normalized.PadRight(normalized.Length + (4 - mod), '=');
+            }
+
+            try
+            {
+                bytes = Convert.FromBase64String(normalized);
+                return bytes.Length > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static string NormalizeBase64(string value)
+        {
+            return Regex.Replace(value ?? string.Empty, @"\s+", string.Empty);
+        }
+
+        private static string DetectFileExtension(byte[] bytes)
+        {
+            if (bytes.Length >= 4 &&
+                bytes[0] == 0x25 && bytes[1] == 0x50 && bytes[2] == 0x44 && bytes[3] == 0x46) return ".pdf"; // %PDF
+            if (bytes.Length >= 3 &&
+                bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) return ".jpg";
+            if (bytes.Length >= 8 &&
+                bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47) return ".png";
+            if (bytes.Length >= 6 &&
+                bytes[0] == 0x47 && bytes[1] == 0x49 && bytes[2] == 0x46) return ".gif";
+            if (bytes.Length >= 4 &&
+                bytes[0] == 0x50 && bytes[1] == 0x4B && bytes[2] == 0x03 && bytes[3] == 0x04) return ".zip";
+
+            return ".bin";
+        }
+
+        private static string BuildOutputFileName(string? hint, string xmlBaseName, int index, string extension)
+        {
+            string name = string.IsNullOrWhiteSpace(hint)
+                ? $"{xmlBaseName}_zalacznik_{index}"
+                : hint.Trim();
+
+            foreach (var c in Path.GetInvalidFileNameChars())
+            {
+                name = name.Replace(c, '_');
+            }
+
+            if (string.IsNullOrWhiteSpace(Path.GetExtension(name)))
+            {
+                name += extension;
+            }
+
+            return name;
+        }
+        private static string BuildSafeBaseNameFromXmlPath(string xmlPath)
+        {
+            // np. "Scan_20261128_160527-sig.jpg.xml" -> "Scan_20261128_160527-sig.jpg"
+            string baseName = Path.GetFileNameWithoutExtension(xmlPath);
+
+            // Zamień wszystkie kropki w nazwie bazowej na "_"
+            // wynik: "Scan_20261128_160527-sig_jpg"
+            baseName = baseName.Replace('.', '_');
+
+            // Dodatkowe zabezpieczenie na niedozwolone znaki
+            foreach (var c in Path.GetInvalidFileNameChars())
+            {
+                baseName = baseName.Replace(c, '_');
+            }
+
+            return baseName;
+        }
+
+        private static string GetUniquePath(string path)
+        {
+            if (!File.Exists(path))
+                return path;
+
+            string dir = Path.GetDirectoryName(path)!;
+            string file = Path.GetFileNameWithoutExtension(path);
+            string ext = Path.GetExtension(path);
+
+            int i = 1;
+            while (true)
+            {
+                string candidate = Path.Combine(dir, $"{file} ({i}){ext}");
+                if (!File.Exists(candidate))
+                    return candidate;
+                i++;
+            }
+        }
+
+        private static bool IsInsideXmlDigitalSignature(XmlElement element)
+        {
+            XmlNode? node = element;
+            while (node is XmlElement current)
+            {
+                // ds:Signature lub Signature z namespace xmldsig
+                if (current.LocalName.Equals("Signature", StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+
+                node = current.ParentNode;
+            }
+
+            return false;
+        }
+
+        private static string RemoveXmlSignatureBlocks(string xmlContent)
+        {
+            if (string.IsNullOrWhiteSpace(xmlContent))
+                return xmlContent;
+
+            // Usuwa <Signature>...</Signature> niezależnie od prefixu (np. ds:Signature)
+            return Regex.Replace(
+                xmlContent,
+                @"<(?:(?:\w+):)?Signature\b[^>]*>.*?</(?:(?:\w+):)?Signature>",
+                string.Empty,
+                RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        }
     }
 }

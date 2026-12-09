@@ -254,7 +254,7 @@
                                                             Padding="0,1,0,1"
                                                             Visibility="Collapsed"
                                                             IsHitTestVisible="False">
-                                                        <TextBlock Text="📁 Wybierz szablon"
+                                                        <TextBlock Text="📂 Wybierz szablon"
                                                            Foreground="White"
                                                            FontWeight="SemiBold"
                                                            FontSize="14"
@@ -349,13 +349,13 @@
                     <!-- Sekcja XML (pojedynczy) -->
                     <TextBlock Text="Plik XML" FontSize="16" FontWeight="Bold" 
                                Foreground="#333333" Margin="0,0,0,10"/>
-                    
-                    <Button Content="📁 Wybierz XML do wizualizacji" 
+
+                    <Button Content="📁 Wybierz plik do wizualizacji" 
                             Command="{Binding SelectXmlCommand}" 
                             Style="{StaticResource ModernButtonStyle}"
                             HorizontalAlignment="Stretch"
                             Margin="0,0,0,10"
-                            ToolTip="Otwiera okno do wyboru pliku XML do zwizualizowania. Można też przeciągnąć plik XML bezpośrednio na okno aplikacji."/>
+                            ToolTip="Otwiera okno do wyboru pliku XML do zwizualizowania. W tym celu można też przeciągnąć plik XML bezpośrednio na okno aplikacji."/>
                     
                     <Border Background="#F3F3F3" 
                             BorderBrush="#E1E1E1" 
@@ -467,6 +467,21 @@
                             Margin="0,5,0,25"
                             ToolTipService.ShowOnDisabled="True"
                             ToolTip="Transformuje wszystkie pliki z listy i zapisuje je jako osobne pliki PDF w wybranym folderze. Wymaga co najmniej jednego pliku XML na liście oraz wybranego szablonu XSL."/>
+
+                    <!-- Separator -->
+                    <Separator Margin="0,0,0,25" Background="#D1D1D1"/>
+
+                    <!-- Sekcja ekstrakcji załączników -->
+                    <TextBlock Text="Ekstrakcja załączników" FontSize="16" FontWeight="Bold" 
+                        Foreground="#333333" Margin="0,0,0,10"/>
+
+                    <Button Content="✂️ Zapisz załącznik(i) base64"
+                        Command="{Binding ExtractBase64AttachmentCommand}"
+                        Style="{StaticResource ModernButtonStyle}"
+                        HorizontalAlignment="Stretch"
+                        Margin="0,0,0,25"
+                        ToolTipService.ShowOnDisabled="True"
+                        ToolTip="Przeszukuje wybrany plik XML, wyszukuje fragmenty base64 i zapisuje zdekodowane pliki w katalogu pliku źródłowego."/>
                 </StackPanel>
             </ScrollViewer>
         </Border>
