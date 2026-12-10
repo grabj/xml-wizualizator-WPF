@@ -468,10 +468,8 @@
                             ToolTipService.ShowOnDisabled="True"
                             ToolTip="Transformuje wszystkie pliki z listy i zapisuje je jako osobne pliki PDF w wybranym folderze. Wymaga co najmniej jednego pliku XML na liście oraz wybranego szablonu XSL."/>
 
-                    <!-- Separator -->
                     <Separator Margin="0,0,0,25" Background="#D1D1D1"/>
 
-                    <!-- Sekcja ekstrakcji załączników -->
                     <TextBlock Text="Ekstrakcja załączników" FontSize="16" FontWeight="Bold" 
                         Foreground="#333333" Margin="0,0,0,10"/>
 
@@ -479,9 +477,16 @@
                         Command="{Binding ExtractBase64AttachmentCommand}"
                         Style="{StaticResource ModernButtonStyle}"
                         HorizontalAlignment="Stretch"
-                        Margin="0,0,0,25"
+                        Margin="0,0,0,0"
                         ToolTipService.ShowOnDisabled="True"
                         ToolTip="Przeszukuje wybrany plik XML, wyszukuje fragmenty base64 i zapisuje zdekodowane pliki w katalogu pliku źródłowego."/>
+
+                    <CheckBox Content="Uwzględniaj treść całego pliku"
+                      IsChecked="{Binding IncludeSignaturesInAttachmentExtraction}"
+                      IsEnabled="{Binding IsAttachmentExtractionAvailable}"
+                      Margin="10,10,0,10"
+                      ToolTip="Gdy zaznaczone, program bierze pod uwagę także dane base64 znajdujące się wewnątrz sekcji podpisu XML." />
+
                 </StackPanel>
             </ScrollViewer>
         </Border>
