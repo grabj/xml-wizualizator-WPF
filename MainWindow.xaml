@@ -151,7 +151,7 @@
                              FontFamily="Consolas"
                              FontSize="11"
                              BorderThickness="0"
-                             Background="#F9F9F9"
+                             Background="White"
                              Foreground="#2B579A"
                              Visibility="{Binding IsXmlMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
@@ -164,7 +164,7 @@
                              FontFamily="Consolas"
                              FontSize="11"
                              BorderThickness="0"
-                             Background="#F9F9F9"
+                             Background="White"
                              Foreground="DarkMagenta"
                              Visibility="{Binding IsXslMode, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 </Grid>

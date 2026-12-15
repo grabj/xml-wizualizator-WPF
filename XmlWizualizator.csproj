@@ -8,9 +8,11 @@
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<ApplicationIcon>ikona_muflon.ico</ApplicationIcon>
-		<AssemblyName>Muflon-X</AssemblyName>
-		<AssemblyTitle>Muflon-X</AssemblyTitle>
-		<AssemblyProduct>Muflon-X by OI-IX</AssemblyProduct>
+		<AssemblyName>Muflon XML</AssemblyName>
+		<AssemblyTitle>Muflon XML</AssemblyTitle>
+		<AssemblyProduct>Muflon XML</AssemblyProduct>
+		<Authors>Justa G</Authors>
+		<AssemblyVersion>1.7</AssemblyVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
